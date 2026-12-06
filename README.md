@@ -41,7 +41,7 @@ The following technologies and tools are used in this project.
 
 The project contains the following files:
 
-text
+```text
 VINO-Wine-Quality-Prediction/
 │
 ├── app.py
@@ -59,6 +59,7 @@ VINO-Wine-Quality-Prediction/
 │   └── vino_dashboard.webp
 │
 └── README.md
+```
 
 ### Explanation of Each File
 
@@ -174,7 +175,7 @@ The predicted result is sent back to the HTML page and displayed in the Your Pre
 
 ### Project Workflow
 
-text
+```text
        User
         |
         v
@@ -203,7 +204,7 @@ text
         |
         v
  Display Prediction Result
-
+```
 
 ## 7. How to Run the Project on Your Local Computer
 
@@ -219,9 +220,9 @@ Website: https://www.python.org/
 
 Download the project from GitHub or clone the repository.
 
-bash
+```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
-
+```
 
 Replace the URL with your actual GitHub repository URL.
 
@@ -235,9 +236,9 @@ Open the terminal inside the project folder.
 
 Run:
 
-bash
+```bash
 pip install -r requirements.txt
-
+```
 
 This command installs the required Python libraries.
 
@@ -256,17 +257,17 @@ Make sure the files are placed correctly:
 
 Open the terminal and execute:
 
-bash
+```bash
 python app.py
-
+```
 
 ### Step 7: Open the Dashboard
 
 After running the Python file, open the following URL in your browser:
 
-text
+```text
 http://127.0.0.1:5000/
-
+```
 
 The VINO dashboard will appear.
 
@@ -294,15 +295,15 @@ Follow these steps:
 9. Select the Python environment.
 10. Enter the following build command:
 
-bash
+```bash
 pip install -r requirements.txt
-
+```
 
 11. Enter the following start command:
 
-bash
+```bash
 gunicorn app:app
-
+```
 
 12. Click Deploy Web Service.
 13. Wait until the deployment is completed.
@@ -310,9 +311,9 @@ gunicorn app:app
 
 **Important:** Save `requirements.txt` in UTF-8 text format before uploading it to GitHub. Also ensure that the Procfile contains:
 
-text
+```text
 web: gunicorn app:app
-
+```
 
 ## 9. Expected Output
 
