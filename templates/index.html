@@ -1,0 +1,429 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VINO - Wine Quality Prediction</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #190018;
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        /* Main Dashboard */
+
+        .dashboard {
+            position: relative;
+            width: 100%;
+            max-width: 1536px;
+            aspect-ratio: 1536 / 1024;
+            margin: auto;
+            overflow: hidden;
+        }
+
+        /* Original Uploaded Background */
+
+        .dashboard-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            z-index: 1;
+        }
+
+        /* Form */
+
+        .wine-form {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+        }
+
+        /* All Input Fields */
+
+        .wine-input {
+            position: absolute;
+
+            height: 4.1%;
+
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 9px;
+
+            padding: 0 1.1%;
+
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(10px, 1.2vw, 18px);
+
+            color: #4b1737;
+            outline: none;
+        }
+
+        .wine-input:focus {
+            border: 2px solid #d60083;
+            background: rgba(255,255,255,0.12);
+        }
+
+        /* First Row */
+
+        .fixed-acidity {
+            left: 21.45%;
+            top: 41.45%;
+            width: 21.40%;
+        }
+
+        .volatile-acidity {
+            left: 47.05%;
+            top: 41.45%;
+            width: 23.40%;
+        }
+
+        .citric-acid {
+            left: 74.65%;
+            top: 41.45%;
+            width: 21.50%;
+        }
+
+        /* Second Row */
+
+        .residual-sugar {
+            left: 21.45%;
+            top: 49.85%;
+            width: 21.40%;
+        }
+
+        .chlorides {
+            left: 47.05%;
+            top: 49.85%;
+            width: 23.40%;
+        }
+
+        .free-sulfur-dioxide {
+            left: 74.65%;
+            top: 49.85%;
+            width: 21.50%;
+        }
+
+        /* Third Row */
+
+        .total-sulfur-dioxide {
+            left: 21.45%;
+            top: 58.05%;
+            width: 21.40%;
+        }
+
+        .density {
+            left: 47.05%;
+            top: 58.05%;
+            width: 23.40%;
+        }
+
+        .ph {
+            left: 74.65%;
+            top: 58.05%;
+            width: 21.50%;
+        }
+
+        /* Fourth Row */
+
+        .sulphates {
+            left: 21.45%;
+            top: 66.10%;
+            width: 21.40%;
+        }
+
+        .alcohol {
+            left: 74.65%;
+            top: 66.10%;
+            width: 21.50%;
+        }
+
+        /* Remove Number Input Arrows */
+
+        input::-webkit-inner-spin-button,
+        input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+
+        /* Predict Button */
+
+        .predict-button {
+            position: absolute;
+
+            left: 45.05%;
+            top: 70.40%;
+
+            width: 27.55%;
+            height: 5.95%;
+
+            background: transparent;
+            border: none;
+            border-radius: 40px;
+
+            cursor: pointer;
+            font-size: 0;
+        }
+
+        .predict-button:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* Prediction Result */
+
+        .prediction-result {
+            position: absolute;
+            z-index: 3;
+
+            left: 28.7%;
+            top: 87.15%;
+
+            width: 40%;
+            height: 5.5%;
+
+            display: flex;
+            align-items: center;
+
+            padding-left: 1%;
+
+            background: rgba(37, 0, 31, 0.92);
+            border-radius: 5px;
+
+            color: white;
+
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(13px, 2vw, 29px);
+            font-weight: bold;
+
+            white-space: nowrap;
+        }
+
+        .prediction-result strong {
+            color: #ff269b;
+            margin-left: 9px;
+        }
+
+        /* Error Message */
+
+        .error-message {
+            position: fixed;
+            z-index: 10;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+
+            background: #fff;
+            color: #a00055;
+
+            padding: 12px 20px;
+            border-radius: 8px;
+
+            font-size: 14px;
+            max-width: 90%;
+        }
+
+        /* Responsive */
+
+        @media(max-width: 600px) {
+
+            .wine-input {
+                border-radius: 4px;
+                padding: 0 3px;
+                font-size: 7px;
+            }
+
+            .prediction-result {
+                font-size: 9px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <main class="dashboard">
+
+        <!-- Original VINO Image -->
+
+        <img
+            src="{{ url_for('static', filename='vino_dashboard.webp') }}"
+            class="dashboard-image"
+            alt="VINO Wine Quality Prediction Dashboard"
+        >
+
+        <!-- Wine Input Form -->
+
+        <form
+            class="wine-form"
+            action="{{ url_for('predict') }}"
+            method="POST"
+        >
+
+            <!-- First Row -->
+
+            <input
+                type="number"
+                step="any"
+                name="fixed_acidity"
+                class="wine-input fixed-acidity"
+                aria-label="Fixed Acidity"
+                required
+            >
+
+            <input
+                type="number"
+                step="any"
+                name="volatile_acidity"
+                class="wine-input volatile-acidity"
+                aria-label="Volatile Acidity"
+                required
+            >
+
+            <input
+                type="number"
+                step="any"
+                name="citric_acid"
+                class="wine-input citric-acid"
+                aria-label="Citric Acid"
+                required
+            >
+
+            <!-- Second Row -->
+
+            <input
+                type="number"
+                step="any"
+                name="residual_sugar"
+                class="wine-input residual-sugar"
+                aria-label="Residual Sugar"
+                required
+            >
+
+            <input
+                type="number"
+                step="any"
+                name="chlorides"
+                class="wine-input chlorides"
+                aria-label="Chlorides"
+                required
+            >
+
+            <input
+                type="number"
+                step="any"
+                name="free_sulfur_dioxide"
+                class="wine-input free-sulfur-dioxide"
+                aria-label="Free Sulfur Dioxide"
+                required
+            >
+
+            <!-- Third Row -->
+
+            <input
+                type="number"
+                step="any"
+                name="total_sulfur_dioxide"
+                class="wine-input total-sulfur-dioxide"
+                aria-label="Total Sulfur Dioxide"
+                required
+            >
+
+            <input
+                type="number"
+                step="any"
+                name="density"
+                class="wine-input density"
+                aria-label="Density"
+                required
+            >
+
+            <input
+                type="number"
+                step="any"
+                name="ph"
+                class="wine-input ph"
+                aria-label="pH"
+                required
+            >
+
+            <!-- Fourth Row -->
+
+            <input
+                type="number"
+                step="any"
+                name="sulphates"
+                class="wine-input sulphates"
+                aria-label="Sulphates"
+                required
+            >
+
+            <input
+                type="number"
+                step="any"
+                name="alcohol"
+                class="wine-input alcohol"
+                aria-label="Alcohol"
+                required
+            >
+
+            <!-- Predict Button -->
+
+            <button
+                type="submit"
+                class="predict-button"
+                aria-label="Predict Wine Quality"
+            >
+                Predict Wine Quality
+            </button>
+
+        </form>
+
+        <!-- Prediction Output -->
+
+        {% if prediction is not none %}
+
+        <div class="prediction-result">
+
+            Predicted Wine Quality:
+
+            <strong>{{ prediction }}</strong>
+
+        </div>
+
+        {% endif %}
+
+        <!-- Error Output -->
+
+        {% if error %}
+
+        <div class="error-message">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>
